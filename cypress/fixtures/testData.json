@@ -1,0 +1,15 @@
+{
+  "credentials": {
+    "username": "standard_user",
+    "password": "secret_sauce"
+  },
+  "products": [
+    "Sauce Labs Backpack",
+    "Sauce Labs Bike Light"
+  ],
+  "checkout": {
+    "firstName": "Juan",
+    "lastName": "Pérez",
+    "postalCode": "10001"
+  }
+}

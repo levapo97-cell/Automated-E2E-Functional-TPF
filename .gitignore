@@ -1,0 +1,15 @@
+# Dependencias
+node_modules/
+
+# Cypress - archivos generados
+cypress/videos/
+cypress/screenshots/
+cypress/reports/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+*.log
