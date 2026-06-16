@@ -1,0 +1,196 @@
+========================================================
+  CONCLUSIONES Y HALLAZGOS
+  Prueba E2E Automatizada - SauceDemo
+  Framework: Cypress.io
+========================================================
+
+OBJETIVO
+--------
+Automatizar el flujo completo de compra en https://www.saucedemo.com
+con Cypress.io usando el patrón Page Object Model (POM).
+
+
+RESULTADOS
+----------
+✅ 3/3 tests pasaron exitosamente
+✅ Duración total: 10 segundos
+✅ 8 screenshots generadas
+✅ Video de ejecución generado
+
+
+HALLAZGOS TÉCNICOS
+------------------
+
+1. AUTENTICACIÓN
+   - Login exitoso con standard_user / secret_sauce
+   - El sistema rechaza correctamente credenciales inválidas
+   - Redirige correctamente a /inventory.html tras login
+
+2. CATÁLOGO DE PRODUCTOS
+   - Productos cargan correctamente
+   - Badge del carrito se actualiza en tiempo real
+   - Botón cambia de "Add to cart" a "Remove" al agregar
+
+3. CARRITO
+   - Ambos productos aparecen correctamente
+   - URL cambia a /cart.html
+   - Cantidad de items se valida correctamente
+
+4. FORMULARIO DE CHECKOUT
+   - Valida campos obligatorios correctamente
+   - Sin First Name muestra: "First Name is required"
+   - Acepta correctamente: nombre, apellido y código postal
+
+5. CONFIRMACIÓN
+   - Redirige a /checkout-complete.html
+   - Muestra correctamente: "Thank you for your order!"
+
+
+ERRORES ENCONTRADOS DURANTE LA IMPLEMENTACIÓN
+----------------------------------------------
+
+ERROR 1 — Binario de Cypress no instalado
+   Síntoma: "No version of Cypress is installed in Cache"
+   Causa: npm install no instala el ejecutable de Cypress,
+          solo el paquete npm. Son dos pasos separados.
+   Solución: npx cypress install
+   Lección: Siempre ejecutar npm install + npx cypress install
+             al configurar Cypress en un proyecto nuevo.
+
+ERROR 2 — Cypress se congela al descomprimir
+   Síntoma: "Unzipping Cypress 0% 0s" sin avanzar
+   Causa: Antivirus o velocidad de internet bloqueando
+          la descompresión del binario (~300MB).
+   Solución: Esperar, desactivar antivirus, ejecutar
+             PowerShell como Administrador.
+   Lección: En Windows, el antivirus puede interferir
+             con la instalación de Cypress.
+
+ERROR 3 — package.json vacío
+   Síntoma: "JSONParseError: Unexpected end of JSON input"
+   Causa: New-Item crea archivos vacíos. npm no puede
+          leer un package.json sin contenido válido.
+   Solución: Pegar el JSON completo antes de npm install.
+   Lección: Verificar siempre el contenido de los archivos
+             de configuración antes de instalar dependencias.
+
+ERROR 4 — Cannot find module 'cypress'
+   Síntoma: Error en cypress.config.js al ejecutar
+   Causa: node_modules no instalado en el proyecto.
+          Cypress global no resuelve módulos locales.
+   Solución: npm install dentro de la carpeta del proyecto.
+   Lección: Cada proyecto necesita sus propios node_modules.
+             No basta con tener Cypress instalado globalmente.
+
+
+CONCLUSIONES GENERALES
+-----------------------
+✅ Cypress es un framework robusto y confiable para pruebas E2E
+✅ El patrón POM mejora la mantenibilidad del código
+✅ Los selectores data-test="..." de SauceDemo son ideales
+   para automatización: estables y semánticos
+✅ mochawesome genera reportes HTML claros y detallados
+✅ La instalación en Windows requiere pasos adicionales
+   respecto a Linux/Mac (binario separado, permisos)
+
+MEJORAS FUTURAS
+---------------
+1. Probar con otros usuarios: locked_out_user, problem_user
+2. Agregar pruebas de ordenamiento de productos
+3. Integrar con GitHub Actions para CI/CD
+4. Agregar cypress-axe para pruebas de accesibilidad
+5. Parametrizar con múltiples productos y datos de checkout
+
+========================================================
+  Cypress 15.17.0 | Node.js v24.16.0 | Windows 10
+  URL: https://www.saucedemo.com
+  Fecha: Junio 2026
+========================================================
+
+
+========================================================
+  HALLAZGOS Y CONCLUSIONES - PRUEBAS DE API REST
+  DemoBlaze: /signup y /login
+========================================================
+
+HALLAZGOS TÉCNICOS API
+-----------------------
+
+1. ENDPOINT SIGNUP - POST /signup
+
+   TC01 - Crear nuevo usuario:
+   - El endpoint acepta correctamente el body en formato JSON
+   - Responde con Status 200 en todos los casos (exitoso o error)
+   - En registro exitoso el body de respuesta es null
+   - No retorna un ID ni token de confirmación
+   - HALLAZGO: La API no distingue éxito/error por código HTTP,
+     ambos casos retornan 200. La distinción se hace por el body.
+
+   TC02 - Usuario ya existente:
+   - El sistema detecta correctamente usuarios duplicados
+   - Retorna: { errorMessage: "This user already exist." }
+   - HALLAZGO: El mensaje incluye un punto al final, debe
+     considerarse en las validaciones del test.
+
+2. ENDPOINT LOGIN - POST /login
+
+   TC03 - Login correcto:
+   - Autenticación exitosa retorna un token de sesión
+   - Formato del token: "Auth_token:xxxxxxxxxx"
+   - Status 200 con token en el body como string plano
+   - HALLAZGO: El token puede usarse para autenticar
+     peticiones posteriores en la aplicación.
+
+   TC04 - Login incorrecto:
+   - Credenciales inválidas retornan errorMessage
+   - Retorna: { errorMessage: "User does not exist." }
+   - HALLAZGO: El mismo mensaje aparece tanto para usuario
+     inexistente como para password incorrecto, lo que no
+     permite distinguir cuál de los dos falló. Esto puede
+     ser intencional por seguridad.
+
+3. COMPORTAMIENTO GENERAL DE LA API
+   - Todos los endpoints retornan HTTP 200 siempre
+   - Los errores se comunican en el body, no en el status
+   - Esto es una práctica no estándar en REST
+   - Una API REST bien diseñada debería retornar:
+     201 Created para registro exitoso
+     401 Unauthorized para login fallido
+     409 Conflict para usuario duplicado
+
+
+CONCLUSIONES API
+----------------
+
+✅ Cypress cy.request() es una herramienta efectiva para
+   pruebas de API REST sin necesidad de herramientas externas
+
+✅ Los 4 casos de prueba se ejecutaron y validaron correctamente
+
+✅ La API de DemoBlaze funciona correctamente para los flujos
+   de registro y autenticación de usuarios
+
+⚠️ La API no sigue convenciones REST estándar al retornar
+   siempre HTTP 200 independientemente del resultado
+
+⚠️ El mensaje de error en login no diferencia entre usuario
+   inexistente y password incorrecto
+
+⚠️ El signup no retorna confirmación con ID ni token,
+   lo que dificulta verificar el registro sin hacer login
+
+VENTAJA DE USAR CYPRESS PARA API Y E2E
+---------------------------------------
+Al usar Cypress tanto para pruebas E2E como para API,
+se logra:
+- Un solo framework para todo el proyecto
+- Un solo repositorio con toda la evidencia
+- Reportes unificados con mochawesome
+- Reutilización de fixtures y comandos
+- Menor curva de aprendizaje al no cambiar herramienta
+
+========================================================
+  Cypress 15.17.0 | Node.js v24.16.0 | Windows 10
+  URL API: https://api.demoblaze.com
+  Fecha: Junio 2026
+========================================================

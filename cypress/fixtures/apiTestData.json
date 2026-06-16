@@ -1,0 +1,18 @@
+{
+  "newUser": {
+    "username": "testuser_cypress_2026",
+    "password": "Test1234!"
+  },
+  "existingUser": {
+    "username": "testuser_cypress_2026",
+    "password": "Test1234!"
+  },
+  "validLogin": {
+    "username": "testuser_cypress_2026",
+    "password": "Test1234!"
+  },
+  "invalidLogin": {
+    "username": "usuario_no_existe_xyz",
+    "password": "passwordincorrecto123"
+  }
+}
